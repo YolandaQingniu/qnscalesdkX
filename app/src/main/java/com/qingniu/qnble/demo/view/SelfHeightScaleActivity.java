@@ -31,6 +31,7 @@ import com.qingniu.qnble.demo.bean.User;
 import com.qingniu.qnble.demo.nativeble.BleStatusAction;
 import com.qingniu.qnble.demo.nativeble.NativeBleHelper;
 import com.qingniu.qnble.demo.util.QNDemoLogger;
+import com.qingniu.qnble.demo.util.ExpandableSectionHelper;
 import com.qingniu.qnble.demo.util.UserConst;
 import com.qingniu.scale.constant.DecoderConst;
 import com.qn.device.constant.QNBleConst;
@@ -63,6 +64,9 @@ public class SelfHeightScaleActivity extends AppCompatActivity implements View.O
 
 
     private static final String TAG = "SelfHeightScaleActivity";
+
+    @BindView(R.id.bleVerTv)
+    TextView bleVerView;
 
     @BindView(R.id.connectBtn)
     Button mConnectBtn;
@@ -109,6 +113,8 @@ public class SelfHeightScaleActivity extends AppCompatActivity implements View.O
                 mQNScaleDataListener);
 
         ButterKnife.bind(this);
+        ExpandableSectionHelper.bind(this, R.id.scale_versions_toggle, R.id.scale_versions_content,
+                R.string.scale_versions_collapsed, R.string.scale_versions_expanded);
         initView();
         initData();
     }
@@ -311,7 +317,12 @@ public class SelfHeightScaleActivity extends AppCompatActivity implements View.O
         }
 
         @Override
-        public void onGetBleVer(QNBleDevice device, int bleVer) {
+        public void onGetBleVer(QNBleDevice device, int bleVer, int firmwareVer) {
+            QNDemoLogger.d("SelfHeightScaleActivity", "onGetBleVer: mac=" + (device == null ? "null" : device.getMac())
+                    + ", bleVer=" + bleVer + ", firmwareVer=" + firmwareVer);
+            runOnUiThread(() -> {
+                bleVerView.setText(getString(R.string.scale_versions, bleVer, firmwareVer));
+            });
 
         }
 

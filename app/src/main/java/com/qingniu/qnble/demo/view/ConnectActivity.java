@@ -24,6 +24,7 @@ import com.qingniu.qnble.demo.adapter.ListAdapter;
 import com.qingniu.qnble.demo.bean.User;
 import com.qingniu.qnble.demo.util.AndroidPermissionCenter;
 import com.qingniu.qnble.demo.util.QNDemoLogger;
+import com.qingniu.qnble.demo.util.ExpandableSectionHelper;
 import com.qingniu.qnble.demo.util.ToastMaker;
 import com.qingniu.qnble.demo.util.UserConst;
 import com.qingniu.scale.constant.DecoderConst;
@@ -81,6 +82,9 @@ public class ConnectActivity extends AppCompatActivity implements View.OnClickLi
                 .putExtra(UserConst.DEVICE, device)
                 .putExtra(UserConst.WIFI_CONFIG, qnWiFiConfig);
     }
+
+    @BindView(R.id.bleVerTv)
+    TextView bleVerView;
 
     @BindView(R.id.connectBtn)
     Button mConnectBtn;
@@ -147,6 +151,8 @@ public class ConnectActivity extends AppCompatActivity implements View.OnClickLi
         setContentView(R.layout.activity_connect);
         mQNBleApi = QNBleApi.getInstance(this);
         ButterKnife.bind(this);
+        ExpandableSectionHelper.bind(this, R.id.scale_versions_toggle, R.id.scale_versions_content,
+                R.string.scale_versions_collapsed, R.string.scale_versions_expanded);
         initIntent();
         initView();
         initData();
@@ -408,7 +414,12 @@ public class ConnectActivity extends AppCompatActivity implements View.OnClickLi
             }
 
             @Override
-            public void onGetBleVer(QNBleDevice device, int bleVer) {
+            public void onGetBleVer(QNBleDevice device, int bleVer, int firmwareVer) {
+                QNDemoLogger.d("ConnectActivity", "onGetBleVer: mac=" + (device == null ? "null" : device.getMac())
+                        + ", bleVer=" + bleVer + ", firmwareVer=" + firmwareVer);
+                runOnUiThread(() -> {
+                    bleVerView.setText(getString(R.string.scale_versions, bleVer, firmwareVer));
+                });
 
             }
 

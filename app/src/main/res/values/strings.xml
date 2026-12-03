@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ScaleSDKXDemo-2.38.1</string>
+    <string name="app_name">ScaleSDKXDemo-2.39.0</string>
     <string name="scan">scan</string>
     <string name="stop">stop</string>
     <string name="appear_device_from_interface">Receive device callbacks through the external scan interface</string>
@@ -282,4 +282,19 @@
     <string name="voice_measure_start_tip">上秤测量提示音</string>
     <string name="voice_measure_finish_tip">测量完成提示音</string>
     <string name="voice_goal_tip">完成目标提示音</string>
+    <string name="wsp_wifi_scan">Scan WiFi</string>
+    <string name="wsp_wifi_results">Nearby WiFi</string>
+    <string name="wsp_wifi_scanning">Scanning… %1$d networks found</string>
+    <string name="wsp_wifi_scan_finished">Scan finished: %1$d networks found</string>
+    <string name="wsp_wifi_scan_empty">Scan finished. No WiFi networks found.</string>
+    <string name="wsp_wifi_scan_unsupported">This device does not support WSP WiFi scanning</string>
+    <string name="wsp_wifi_scan_connect_first">Please connect the scale first</string>
+    <string name="wsp_wifi_scan_error">Failed to start WiFi scan (%1$d): %2$s</string>
+    <string name="wsp_wifi_scan_interrupted">Scale disconnected. WiFi scan interrupted.</string>
+    <string name="scale_versions">Bluetooth version: %1$d\nFirmware version: %2$d</string>
+    <string name="scale_versions_collapsed">▶ Version information</string>
+    <string name="scale_versions_expanded">▼ Version information</string>
+    <string name="scale_versions_waiting">Waiting for version information</string>
+    <string name="wsp_wifi_collapsed">▶ WiFi scan</string>
+    <string name="wsp_wifi_expanded">▼ WiFi scan</string>
 </resources>

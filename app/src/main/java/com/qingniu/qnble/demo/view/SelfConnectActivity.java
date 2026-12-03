@@ -28,6 +28,7 @@ import com.qingniu.qnble.demo.R;
 import com.qingniu.qnble.demo.adapter.ListAdapter;
 import com.qingniu.qnble.demo.bean.User;
 import com.qingniu.qnble.demo.util.QNDemoLogger;
+import com.qingniu.qnble.demo.util.ExpandableSectionHelper;
 import com.qingniu.qnble.demo.util.UserConst;
 import com.qingniu.scale.config.DecoderAdapterManager;
 import com.qingniu.scale.config.DoubleDecoderAdapter;
@@ -80,6 +81,9 @@ public class SelfConnectActivity extends AppCompatActivity implements View.OnCli
                 .putExtra(UserConst.WIFI_CONFIG, qnWiFiConfig);
     }
 
+    @BindView(R.id.bleVerTv)
+    TextView bleVerView;
+
     @BindView(R.id.connectBtn)
     Button mConnectBtn;
     @BindView(R.id.statusTv)
@@ -121,6 +125,8 @@ public class SelfConnectActivity extends AppCompatActivity implements View.OnCli
         setContentView(R.layout.activity_self_connect);
         mQNBleApi = QNBleApi.getInstance(this);
         ButterKnife.bind(this);
+        ExpandableSectionHelper.bind(this, R.id.scale_versions_toggle, R.id.scale_versions_content,
+                R.string.scale_versions_collapsed, R.string.scale_versions_expanded);
         initIntent();
         initView();
         initData();
@@ -621,7 +627,12 @@ public class SelfConnectActivity extends AppCompatActivity implements View.OnCli
             }
 
             @Override
-            public void onGetBleVer(QNBleDevice device, int bleVer) {
+            public void onGetBleVer(QNBleDevice device, int bleVer, int firmwareVer) {
+                QNDemoLogger.d("SelfConnectActivity", "onGetBleVer: mac=" + (device == null ? "null" : device.getMac())
+                        + ", bleVer=" + bleVer + ", firmwareVer=" + firmwareVer);
+                runOnUiThread(() -> {
+                    bleVerView.setText(getString(R.string.scale_versions, bleVer, firmwareVer));
+                });
 
             }
 

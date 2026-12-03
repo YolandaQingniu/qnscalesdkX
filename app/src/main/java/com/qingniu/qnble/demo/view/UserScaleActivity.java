@@ -23,15 +23,20 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.qingniu.qnble.demo.R;
 import com.qingniu.qnble.demo.adapter.ListAdapter;
+import com.qingniu.qnble.demo.adapter.WifiAdapter;
+import com.qingniu.qnble.demo.bean.WifiInfoModel;
 import com.qingniu.qnble.demo.dialog.InputDialog;
 import com.qingniu.qnble.demo.picker.MultiSelectGridDialog;
 import com.qingniu.qnble.demo.picker.UserOperationDialog;
 import com.qingniu.qnble.demo.util.DateUtils;
 import com.qingniu.qnble.demo.util.QNDataUtils;
 import com.qingniu.qnble.demo.util.QNDemoLogger;
+import com.qingniu.qnble.demo.util.ExpandableSectionHelper;
 import com.qingniu.qnble.demo.util.SlimUtils;
 import com.qingniu.qnble.demo.util.ToastMaker;
 import com.qingniu.qnble.demo.util.UserConst;
@@ -43,6 +48,7 @@ import com.qn.device.bean.HmacData;
 import com.qn.device.constant.CheckStatus;
 import com.qn.device.constant.QNIndicator;
 import com.qn.device.constant.QNInfoConst;
+import com.qn.device.constant.QNScaleEvent;
 import com.qn.device.constant.QNScaleStatus;
 import com.qn.device.listener.QNBleConnectionChangeListener;
 import com.qn.device.listener.QNBleOTAListener;
@@ -183,6 +189,19 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
 
     private ListAdapter listAdapter;
 
+    @BindView(R.id.scan_wsp_wifi_btn)
+    Button scanWifiBtn;
+    @BindView(R.id.wsp_wifi_panel)
+    LinearLayout wifiPanel;
+    @BindView(R.id.wsp_wifi_status)
+    TextView wifiStatus;
+    @BindView(R.id.wsp_wifi_list)
+    RecyclerView wifiList;
+
+    private final List<WifiInfoModel> wifiResults = new ArrayList<>();
+    private WifiAdapter wifiAdapter;
+    private boolean isScanningWifi;
+
     private final QNBleOTAListener qnBleOTAListener = new QNBleOTAListener() {
         @Override
         public void onOTAStart(QNBleDevice device) {
@@ -221,6 +240,10 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
         setContentView(R.layout.activity_wsp_scale);
         mQNBleApi = QNBleApi.getInstance(this);
         ButterKnife.bind(this);
+        ExpandableSectionHelper.bind(this, R.id.wsp_wifi_toggle, R.id.wsp_wifi_content,
+                R.string.wsp_wifi_collapsed, R.string.wsp_wifi_expanded);
+        ExpandableSectionHelper.bind(this, R.id.scale_versions_toggle, R.id.scale_versions_content,
+                R.string.scale_versions_collapsed, R.string.scale_versions_expanded);
         initIntent();
         initView();
         initData();
@@ -443,6 +466,35 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
             @Override
             public void onScaleEventChange(QNBleDevice device, int scaleEvent) {
                 QNDemoLogger.d("UserScaleActivity", "秤的事件是:" + scaleEvent);
+                if (!isCurrentWifiDevice(device)) {
+                    return;
+                }
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    if (scaleEvent == QNScaleEvent.EVENT_WSP_START_WIFI_SCAN) {
+                        beginWifiScan();
+                    } else if (scaleEvent == QNScaleEvent.EVENT_WSP_WIFI_SCAN_FINISHED && isScanningWifi) {
+                        isScanningWifi = false;
+                        scanWifiBtn.setEnabled(true);
+                        wifiStatus.setText(wifiResults.isEmpty()
+                                ? getString(R.string.wsp_wifi_scan_empty)
+                                : getString(R.string.wsp_wifi_scan_finished, wifiResults.size()));
+                    }
+                });
+            }
+
+            @Override
+            public void onScanWspWifiSsidResult(QNBleDevice device, String ssid, int rssi) {
+                if (!isCurrentWifiDevice(device)) {
+                    return;
+                }
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed() && isScanningWifi) {
+                        addWifiResult(ssid, rssi);
+                    }
+                });
             }
 
             @Override
@@ -451,8 +503,12 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
             }
 
             @Override
-            public void onGetBleVer(QNBleDevice device, int bleVer) {
-                bleVerView.setText("当前固件版本 " + bleVer);
+            public void onGetBleVer(QNBleDevice device, int bleVer, int firmwareVer) {
+                QNDemoLogger.d("UserScaleActivity", "onGetBleVer: mac=" + (device == null ? "null" : device.getMac())
+                        + ", bleVer=" + bleVer + ", firmwareVer=" + firmwareVer);
+                runOnUiThread(() -> {
+                    bleVerView.setText(getString(R.string.scale_versions, bleVer, firmwareVer));
+                });
             }
 
             @Override
@@ -700,6 +756,10 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
     }
 
     private void initView() {
+        scanWifiBtn.setOnClickListener(v -> scanWifi());
+        wifiAdapter = new WifiAdapter(wifiResults);
+        wifiList.setLayoutManager(new LinearLayoutManager(this));
+        wifiList.setAdapter(wifiAdapter);
         mConnectBtn.setOnClickListener(this);
         resetBtn.setOnClickListener(this);
         otaBtn.setOnClickListener(this);
@@ -745,6 +805,67 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
         listAdapter = new ListAdapter(mDatas, mQNBleApi, mQnUserScaleConfig.getCurUser(), mBleDevice);
         mListView.setAdapter(listAdapter);
         listAdapter.notifyDataSetChanged();
+    }
+
+    private boolean isCurrentWifiDevice(QNBleDevice device) {
+        return device != null && mBleDevice != null
+                && TextUtils.equals(device.getMac(), mBleDevice.getMac());
+    }
+
+    private void scanWifi() {
+        if (mBleDevice == null || (!mBleDevice.isOldWspScale() && !mBleDevice.isNewWspScale())
+                || !mBleDevice.isSupportWifiScan()) {
+            Toast.makeText(this, R.string.wsp_wifi_scan_unsupported, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!mIsConnected) {
+            Toast.makeText(this, R.string.wsp_wifi_scan_connect_first, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (isScanningWifi) {
+            return;
+        }
+        mQNBleApi.scanWspWifiSsid((code, msg) -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            if (code == CheckStatus.OK.getCode()) {
+                beginWifiScan();
+            } else {
+                String error = code == CheckStatus.ERROR_DEVICE_TYPE.getCode()
+                        || code == CheckStatus.ERROR_DEVICE_NOSUPPORT_FUNCTION.getCode()
+                        ? getString(R.string.wsp_wifi_scan_unsupported)
+                        : getString(R.string.wsp_wifi_scan_error, code, msg);
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+            }
+        }));
+    }
+
+    private void beginWifiScan() {
+        if (isScanningWifi) {
+            return;
+        }
+        isScanningWifi = true;
+        scanWifiBtn.setEnabled(false);
+        wifiResults.clear();
+        wifiAdapter.notifyDataSetChanged();
+        wifiPanel.setVisibility(View.VISIBLE);
+        wifiStatus.setText(getString(R.string.wsp_wifi_scanning, 0));
+    }
+
+    private void addWifiResult(String ssid, int rssi) {
+        // 同一 SSID 的后续上报更新信号强度，避免重复显示。
+        for (int i = 0; i < wifiResults.size(); i++) {
+            WifiInfoModel wifi = wifiResults.get(i);
+            if (TextUtils.equals(wifi.ssid, ssid)) {
+                wifi.level = rssi;
+                wifiAdapter.notifyItemChanged(i);
+                return;
+            }
+        }
+        wifiResults.add(new WifiInfoModel(ssid, rssi));
+        wifiAdapter.notifyItemInserted(wifiResults.size() - 1);
+        wifiStatus.setText(getString(R.string.wsp_wifi_scanning, wifiResults.size()));
     }
 
 
@@ -931,6 +1052,12 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
         }
         mStatusTv.setText(stateString);
         mConnectBtn.setText(btnString);
+        if (!mIsConnected && isScanningWifi) {
+            isScanningWifi = false;
+            scanWifiBtn.setEnabled(true);
+            wifiStatus.setText(R.string.wsp_wifi_scan_interrupted);
+            Toast.makeText(this, R.string.wsp_wifi_scan_interrupted, Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override
@@ -996,7 +1123,7 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
                     //已经连接,断开连接
                     this.doDisconnect();
                 } else {
-                    this.bleVerView.setText("");
+                    this.bleVerView.setText(R.string.scale_versions_waiting);
                     this.otaStatusView.setText("");
                     //断开连接,就开始连接
                     mDatas.clear();

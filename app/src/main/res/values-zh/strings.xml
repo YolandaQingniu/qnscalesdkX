@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ScaleSDKXDemo-2.38.1</string>
+    <string name="app_name">ScaleSDKXDemo-2.39.0</string>
     <string name="scan">扫描</string>
     <string name="stop">停止</string>
     <string name="appear_device_from_interface">通过外部扫描接口接收设备回调</string>
@@ -256,4 +256,19 @@
     <string name="reset">恢复出厂设置</string>
     <string name="device_setting">秤端设置</string>
     <string name="wifi_tip">完成一个WiFi信息选择后，可在上一个页面进行配网操作</string>
+    <string name="wsp_wifi_scan">扫描 WiFi</string>
+    <string name="wsp_wifi_results">周围的 WiFi</string>
+    <string name="wsp_wifi_scanning">正在扫描…已发现 %1$d 个 WiFi</string>
+    <string name="wsp_wifi_scan_finished">扫描结束，共发现 %1$d 个 WiFi</string>
+    <string name="wsp_wifi_scan_empty">扫描结束，未发现 WiFi</string>
+    <string name="wsp_wifi_scan_unsupported">当前设备不支持 WSP WiFi 扫描</string>
+    <string name="wsp_wifi_scan_connect_first">请先连接秤</string>
+    <string name="wsp_wifi_scan_error">启动 WiFi 扫描失败（%1$d）：%2$s</string>
+    <string name="wsp_wifi_scan_interrupted">秤已断开连接，WiFi 扫描中断</string>
+    <string name="scale_versions">蓝牙版本：%1$d\n固件版本：%2$d</string>
+    <string name="scale_versions_collapsed">▶ 版本信息</string>
+    <string name="scale_versions_expanded">▼ 版本信息</string>
+    <string name="scale_versions_waiting">等待设备返回版本信息</string>
+    <string name="wsp_wifi_collapsed">▶ WiFi 扫描</string>
+    <string name="wsp_wifi_expanded">▼ WiFi 扫描</string>
 </resources>

@@ -43,6 +43,8 @@
                 android:layout_margin="12dp"
                 android:text="APP_ID : 123456789" />
 
+            <include layout="@layout/view_scale_versions" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

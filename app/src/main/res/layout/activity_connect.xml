@@ -92,6 +92,8 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <include layout="@layout/view_scale_versions" />
+
     <include
         android:visibility="gone"
         layout="@layout/eight_hmac_test_layout">

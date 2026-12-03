@@ -44,6 +44,8 @@
     </LinearLayout>
 
 
+    <include layout="@layout/view_scale_versions" />
+
     <ListView
         android:id="@+id/listView"
         android:layout_width="match_parent"

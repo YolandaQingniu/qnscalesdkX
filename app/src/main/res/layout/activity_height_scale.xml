@@ -45,6 +45,8 @@
 
     </LinearLayout>
 
+    <include layout="@layout/view_scale_versions" />
+
     <TextView
         android:id="@+id/bar_code_tv"
         android:visibility="gone"

@@ -36,6 +36,7 @@ import com.qingniu.qnble.demo.bean.Config;
 import com.qingniu.qnble.demo.bean.User;
 import com.qingniu.qnble.demo.util.AndroidPermissionCenter;
 import com.qingniu.qnble.demo.util.QNDemoLogger;
+import com.qingniu.qnble.demo.util.ExpandableSectionHelper;
 import com.qingniu.qnble.demo.util.ToastMaker;
 import com.qingniu.qnble.demo.util.UserConst;
 import com.qingniu.scale.constant.DecoderConst;
@@ -60,6 +61,7 @@ import com.qn.device.out.QNUser;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -76,6 +78,9 @@ import butterknife.OnClick;
 public class SelfMultiDeviceConnectActivity extends AppCompatActivity implements AdapterView.OnItemClickListener {
 
     private static final String TAG = "SelfMultiDeviceConnectActivity";
+
+    @BindView(R.id.bleVerTv)
+    TextView bleVerView;
 
     @BindView(R.id.scan_measuring)
     TextView mScanMeasuring;
@@ -95,6 +100,8 @@ public class SelfMultiDeviceConnectActivity extends AppCompatActivity implements
     TextView measureDateShow;
     @BindView(R.id.clearBtn)
     Button clearBtn;
+
+    private final Map<String, String> deviceVersions = new LinkedHashMap<>();
 
     private QNBleApi mQNBleApi;
     private User mUser;
@@ -123,6 +130,8 @@ public class SelfMultiDeviceConnectActivity extends AppCompatActivity implements
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_self_multi_device_connect);
         ButterKnife.bind(this);
+        ExpandableSectionHelper.bind(this, R.id.scale_versions_toggle, R.id.scale_versions_content,
+                R.string.scale_versions_collapsed, R.string.scale_versions_expanded);
 
         mQNBleApi = QNBleApi.getInstance(this);
 
@@ -246,7 +255,14 @@ public class SelfMultiDeviceConnectActivity extends AppCompatActivity implements
             }
 
             @Override
-            public void onGetBleVer(QNBleDevice device, int bleVer) {
+            public void onGetBleVer(QNBleDevice device, int bleVer, int firmwareVer) {
+                QNDemoLogger.d("SelfMultiDeviceConnectActivity", "onGetBleVer: mac=" + (device == null ? "null" : device.getMac())
+                        + ", bleVer=" + bleVer + ", firmwareVer=" + firmwareVer);
+                runOnUiThread(() -> {
+                    String mac = device == null ? "null" : device.getMac();
+                    deviceVersions.put(mac, mac + "\n" + getString(R.string.scale_versions, bleVer, firmwareVer));
+                    bleVerView.setText(TextUtils.join("\n\n", deviceVersions.values()));
+                });
 
             }
 

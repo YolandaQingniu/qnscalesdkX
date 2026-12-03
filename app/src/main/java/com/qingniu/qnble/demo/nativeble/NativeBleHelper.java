@@ -339,8 +339,12 @@ public class NativeBleHelper {
             }
 
             @Override
-            public void onGetBleVer(QNBleDevice device, int bleVer) {
-
+            public void onGetBleVer(QNBleDevice device, int bleVer, int firmwareVer) {
+                QNDemoLogger.d("NativeBleHelper", "onGetBleVer: mac=" + (device == null ? "null" : device.getMac())
+                        + ", bleVer=" + bleVer + ", firmwareVer=" + firmwareVer);
+                if (mQNScaleDataListener != null) {
+                    mQNScaleDataListener.onGetBleVer(device, bleVer, firmwareVer);
+                }
             }
 
             @Override

@@ -22,6 +22,7 @@ import com.qingniu.qnble.demo.bean.User;
 import com.qingniu.qnble.demo.bean.WifiInfoModel;
 import com.qingniu.qnble.demo.util.DateUtils;
 import com.qingniu.qnble.demo.util.QNDemoLogger;
+import com.qingniu.qnble.demo.util.ExpandableSectionHelper;
 import com.qingniu.qnble.demo.util.UserConst;
 import com.qingniu.scale.constant.DecoderConst;
 import com.qingniu.scale.model.BleUser;
@@ -75,6 +76,9 @@ public class HeightScaleActivity extends AppCompatActivity implements View.OnCli
                 .putExtra(UserConst.WIFI_CONFIG, qnWiFiConfig)
                 .putExtra(UserConst.DEVICE, device);
     }
+
+    @BindView(R.id.bleVerTv)
+    TextView bleVerView;
 
     @BindView(R.id.switch_user_btn)
     Button switchUserBtn;
@@ -136,6 +140,8 @@ public class HeightScaleActivity extends AppCompatActivity implements View.OnCli
         setContentView(R.layout.activity_height_scale);
         mQNBleApi = QNBleApi.getInstance(this);
         ButterKnife.bind(this);
+        ExpandableSectionHelper.bind(this, R.id.scale_versions_toggle, R.id.scale_versions_content,
+                R.string.scale_versions_collapsed, R.string.scale_versions_expanded);
         initIntent();
         initView();
         initData();
@@ -435,7 +441,12 @@ public class HeightScaleActivity extends AppCompatActivity implements View.OnCli
             }
 
             @Override
-            public void onGetBleVer(QNBleDevice device, int bleVer) {
+            public void onGetBleVer(QNBleDevice device, int bleVer, int firmwareVer) {
+                QNDemoLogger.d("HeightScaleActivity", "onGetBleVer: mac=" + (device == null ? "null" : device.getMac())
+                        + ", bleVer=" + bleVer + ", firmwareVer=" + firmwareVer);
+                runOnUiThread(() -> {
+                    bleVerView.setText(getString(R.string.scale_versions, bleVer, firmwareVer));
+                });
 
             }
 
