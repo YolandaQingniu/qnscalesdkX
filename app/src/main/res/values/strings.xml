@@ -297,4 +297,5 @@
     <string name="scale_versions_waiting">Waiting for version information</string>
     <string name="wsp_wifi_collapsed">▶ WiFi scan</string>
     <string name="wsp_wifi_expanded">▼ WiFi scan</string>
+    <string name="wsp_wifi_japan_area">Japan region (14 channels, supported devices only)</string>
 </resources>

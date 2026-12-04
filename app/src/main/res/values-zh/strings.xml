@@ -271,4 +271,5 @@
     <string name="scale_versions_waiting">等待设备返回版本信息</string>
     <string name="wsp_wifi_collapsed">▶ WiFi 扫描</string>
     <string name="wsp_wifi_expanded">▼ WiFi 扫描</string>
+    <string name="wsp_wifi_japan_area">日本地区（14 通道，仅支持的设备生效）</string>
 </resources>

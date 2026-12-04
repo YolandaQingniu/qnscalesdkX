@@ -368,6 +368,13 @@
         android:orientation="vertical"
         android:visibility="gone">
 
+        <CheckBox
+            android:id="@+id/wsp_wifi_japan_area"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="@string/wsp_wifi_japan_area" />
+
         <Button
             android:id="@+id/scan_wsp_wifi_btn"
             android:layout_width="wrap_content"

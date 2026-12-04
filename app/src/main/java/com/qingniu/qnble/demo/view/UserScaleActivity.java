@@ -14,6 +14,7 @@ import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -55,6 +56,7 @@ import com.qn.device.listener.QNBleOTAListener;
 import com.qn.device.listener.QNResultCallback;
 import com.qn.device.listener.QNUserScaleDataListener;
 import com.qn.device.out.QNBleApi;
+import com.qn.device.out.QNWiFiConfig;
 import com.qn.device.out.QNBleDevice;
 import com.qn.device.out.QNBleOTAConfig;
 import com.qn.device.out.QNScaleData;
@@ -189,6 +191,8 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
 
     private ListAdapter listAdapter;
 
+    @BindView(R.id.wsp_wifi_japan_area)
+    CheckBox wifiJapanArea;
     @BindView(R.id.scan_wsp_wifi_btn)
     Button scanWifiBtn;
     @BindView(R.id.wsp_wifi_panel)
@@ -473,9 +477,9 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
                     if (isFinishing() || isDestroyed()) {
                         return;
                     }
-                    if (scaleEvent == QNScaleEvent.EVENT_WSP_START_WIFI_SCAN) {
+                    if (scaleEvent == QNScaleEvent.EVENT_WIFI_SCAN_START) {
                         beginWifiScan();
-                    } else if (scaleEvent == QNScaleEvent.EVENT_WSP_WIFI_SCAN_FINISHED && isScanningWifi) {
+                    } else if (scaleEvent == QNScaleEvent.EVENT_WIFI_SCAN_FINISH && isScanningWifi) {
                         isScanningWifi = false;
                         scanWifiBtn.setEnabled(true);
                         wifiStatus.setText(wifiResults.isEmpty()
@@ -486,7 +490,7 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
             }
 
             @Override
-            public void onScanWspWifiSsidResult(QNBleDevice device, String ssid, int rssi) {
+            public void onScanDeviceWifi(QNBleDevice device, String ssid, int rssi) {
                 if (!isCurrentWifiDevice(device)) {
                     return;
                 }
@@ -756,6 +760,14 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
     }
 
     private void initView() {
+        if (mQnUserScaleConfig.getWifiConfig() != null) {
+            wifiJapanArea.setChecked(mQnUserScaleConfig.getWifiConfig().isJapanArea());
+        }
+        wifiJapanArea.setOnCheckedChangeListener((button, checked) -> {
+            if (mQnUserScaleConfig.getWifiConfig() != null) {
+                mQnUserScaleConfig.getWifiConfig().setJapanArea(checked);
+            }
+        });
         scanWifiBtn.setOnClickListener(v -> scanWifi());
         wifiAdapter = new WifiAdapter(wifiResults);
         wifiList.setLayoutManager(new LinearLayoutManager(this));
@@ -814,7 +826,7 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
 
     private void scanWifi() {
         if (mBleDevice == null || (!mBleDevice.isOldWspScale() && !mBleDevice.isNewWspScale())
-                || !mBleDevice.isSupportWifiScan()) {
+                || !mBleDevice.isSupportScanWifi()) {
             Toast.makeText(this, R.string.wsp_wifi_scan_unsupported, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -825,7 +837,9 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
         if (isScanningWifi) {
             return;
         }
-        mQNBleApi.scanWspWifiSsid((code, msg) -> runOnUiThread(() -> {
+        QNWiFiConfig scanConfig = new QNWiFiConfig();
+        scanConfig.setJapanArea(wifiJapanArea.isChecked());
+        mQNBleApi.scanScaleWifiSsid(scanConfig, (code, msg) -> runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
