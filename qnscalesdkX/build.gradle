@@ -1,4 +1,5 @@
 apply plugin: 'com.android.library'
+apply plugin: 'maven-publish'
 
 android {
     compileSdkVersion COMPILE_SDK_VERSION as int
@@ -21,8 +22,26 @@ android {
     packagingOptions {
         doNotStrip '*/*/*.so'
     }
+
+    publishing {
+        singleVariant('release')
+    }
 }
 
 dependencies {
     api fileTree(include: ['*.jar'], dir: 'libs')
+}
+
+// AGP creates the release component after project evaluation.
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                from components.release
+                groupId = providers.gradleProperty('group').getOrElse('com.github.YolandaQingniu')
+                artifactId = 'qnscalesdkX'
+                version = providers.gradleProperty('version').getOrElse(android.defaultConfig.versionName)
+            }
+        }
+    }
 }
