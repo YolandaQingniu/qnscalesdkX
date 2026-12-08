@@ -837,9 +837,7 @@ public class UserScaleActivity extends AppCompatActivity implements View.OnClick
         if (isScanningWifi) {
             return;
         }
-        QNWiFiConfig scanConfig = new QNWiFiConfig();
-        scanConfig.setJapanArea(wifiJapanArea.isChecked());
-        mQNBleApi.scanScaleWifiSsid(scanConfig, (code, msg) -> runOnUiThread(() -> {
+        mQNBleApi.scanScaleWifiSsid(wifiJapanArea.isChecked(), (code, msg) -> runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }

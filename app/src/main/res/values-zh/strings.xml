@@ -272,4 +272,14 @@
     <string name="wsp_wifi_collapsed">▶ WiFi 扫描</string>
     <string name="wsp_wifi_expanded">▼ WiFi 扫描</string>
     <string name="wsp_wifi_japan_area">日本地区（14 通道，仅支持的设备生效）</string>
+    <string name="indicator_ctrl">指标控制</string>
+    <string name="is_measure_bodyfat">是否关闭体脂测量（需要秤支持）</string>
+    <string name="is_show_indicator">是否关闭指标显示（需要秤支持）</string>
+    <string name="is_show_weight">是否关闭体重显示（需要秤支持）</string>
+    <string name="is_close_heartRate">是否关闭心率测量（需要秤支持）</string>
+    <string name="is_ble_transfer">是否设置蓝牙传输（需要秤支持）</string>
+    <string name="voice_alarm_tip">闹钟提醒提示音</string>
+    <string name="voice_measure_start_tip">上秤测量提示音</string>
+    <string name="voice_measure_finish_tip">测量完成提示音</string>
+    <string name="voice_goal_tip">完成目标提示音</string>
 </resources>
